@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>DOLO-650 | Scan to identify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, medical, calm and trustworthy
+   IDEA the pharmacist's printed label, but finally legible: one card per strip cell
+   PICTURE the scanned foil cell drawn large beside the name, QR and print around it
+   COLOUR white ground, ink #123238, teal #0b8793 lead, coral #e2634f for warnings
+   TYPE Atkinson Hyperlegible (built for low vision) + Noto Sans Devanagari for Hindi
+   LAYOUT laptop: name and status left, cell drawing right, facts row, then sections in two columns; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1b1f);--ink:light-dark(#123238,#e8f2f2);--mute:light-dark(#4f6970,#a7bcc0);--teal:light-dark(#0b8793,#3cc3cc);--tealbg:light-dark(#e3f3f3,#11333a);--coral:light-dark(#c84a36,#ff8c76);--coralbg:light-dark(#fdeae6,#3a1f1b);--line:light-dark(#d5e2e3,#24424a);--foil:light-dark(#dfe5e8,#2b3a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+body.big{font-size:21px}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+.proto{background:var(--coralbg);color:var(--ink);font-size:.82em;padding-block:8px}
+.proto b{color:var(--coral)}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px}
+.gen{font-size:1.15em;margin:0 0 14px;color:var(--mute)}
+.status{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--tealbg);font-weight:700;font-size:1.05em}
+.status.bad{background:var(--coralbg);color:var(--coral)}
+.dot{width:14px;height:14px;border-radius:50%;background:currentColor;flex:none;color:var(--teal)}
+.status.bad .dot{color:var(--coral)}
+.check{margin-top:10px;color:var(--mute);font-size:.9em;display:flex;gap:8px;align-items:flex-start}
+.check svg{flex:none;margin-top:3px}
+.fig{position:relative;aspect-ratio:1/1;max-height:340px;width:100%}
+.fig svg{width:100%;height:100%}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button{font:inherit;font-size:.92em;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--teal)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:0;border-block:1.5px solid var(--line)}
+.facts div{padding:14px 12px 14px 0}
+.facts dt{color:var(--mute);font-size:.85em}
+.facts dd{margin:0;font-weight:700;font-size:1.3em;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 48px}
+h2{font-size:1.15em;margin:18px 0 6px;color:var(--teal)}
+h2.warn{color:var(--coral)}
+ul{margin:0;padding-left:1.1em}
+li{margin-bottom:6px}
+.warnbox{border-left:4px solid var(--coral);padding-left:14px}
+footer{color:var(--mute);font-size:.85em;border-top:1.5px solid var(--line)}
+footer a{color:var(--teal)}
+@media(max-width:700px){.top{grid-template-columns:1fr}.fig{max-height:220px;order:-1}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="band proto"><div class="wrap" id="proto"></div></div>
+
+<main>
+<section class="band"><div class="wrap top">
+  <div>
+    <h1 id="name"></h1>
+    <p class="gen" id="gen"></p>
+    <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText"></span></div>
+    <p class="check"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="var(--teal)"/><path d="M5 9.5l2.6 2.5L13 6.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="check"></span></p>
+    <div class="tools">
+      <button id="bLang" aria-pressed="false">हिंदी</button>
+      <button id="bRead"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true" style="vertical-align:-1px"><path d="M1 4.5h3l4-3.5v12l-4-3.5H1z" fill="currentColor"/><path d="M11 4a4 4 0 010 6M13 2a7 7 0 010 10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg> <span id="readLbl"></span></button>
+      <button id="bBig" aria-pressed="false">A+ <span id="bigLbl"></span></button>
+    </div>
+  </div>
+  <div class="fig" aria-hidden="true"><svg viewBox="0 0 300 300" id="cell"></svg></div>
+</div></section>
+
+<section class="band" style="padding-block:0"><div class="wrap"><dl class="facts" id="facts"></dl></div></section>
+
+<section class="band"><div class="wrap cols">
+  <div><h2 id="hUse"></h2><p id="use"></p><h2 id="hHow"></h2><p id="how"></p></div>
+  <div class="warnbox"><h2 class="warn" id="hWarn"></h2><ul id="warn"></ul><h2 id="hStore"></h2><p id="store"></p></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+
+<script>
+{
+const T={
+ en:{proto:'<b>Prototype for a design project.</b> Not a real medicine. Details below are sample data.',within:'Within expiry. Use before ',expired:'Expired. Do not use. Expired on ',check:b=>'Batch '+b+' matches the manufacturer record (demo check).',read:'Read aloud',stop:'Stop',big:'Larger text',exp:'Expiry',batch:'Batch no.',mfg:'Manufactured',pack:'Pack',by:'Made by',use:'What it is for',how:'How to take',warn:'Warnings',store:'Storage',foot:'If this tablet looks different from what you expect, ask your pharmacist before taking it.',other:'Demo: see the other strip',course:'DES 303 Group 1, Shiv Nadar University'},
+ hi:{proto:'<b>डिज़ाइन प्रोजेक्ट का प्रोटोटाइप।</b> यह असली दवा नहीं है। नीचे दी गई जानकारी नमूना है।',within:'समाप्ति तिथि से पहले है। इससे पहले इस्तेमाल करें: ',expired:'समाप्त हो चुकी है। इस्तेमाल न करें। समाप्ति तिथि: ',check:b=>'बैच '+b+' निर्माता के रिकॉर्ड से मेल खाता है (डेमो जाँच)।',read:'सुनें',stop:'रोकें',big:'बड़े अक्षर',exp:'समाप्ति तिथि',batch:'बैच नंबर',mfg:'निर्माण तिथि',pack:'पैक',by:'निर्माता',use:'यह किसलिए है',how:'कैसे लें',warn:'सावधानियाँ',store:'कैसे रखें',foot:'अगर गोली आपकी उम्मीद से अलग दिखे, तो लेने से पहले अपने केमिस्ट से पूछें।',other:'डेमो: दूसरी पट्टी देखें',course:'DES 303 ग्रुप 1, शिव नादर यूनिवर्सिटी'}
+};
+const MON={en:['January','February','March','April','May','June','July','August','September','October','November','December'],hi:['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर']};
+const P={
+ a:{name:'TESTAMOL 650',gen:{en:'Paracetamol tablets IP, 650 mg',hi:'पैरासिटामोल गोलियाँ IP, 650 mg'},batch:'TM26114',mfg:[2026,7],exp:[2028,6],pack:{en:'Strip of 15 tablets',hi:'15 गोलियों की पट्टी'},cols:5,rows:3,
+  use:{en:'Relief from fever and mild to moderate pain, such as headache, body ache and toothache.',hi:'बुखार और हल्के से मध्यम दर्द, जैसे सिरदर्द, बदन दर्द और दांत दर्द में राहत।'},
+  how:{en:'Take as directed by your doctor. Swallow whole with water, after food. Keep at least 4 to 6 hours between doses.',hi:'डॉक्टर की सलाह के अनुसार लें। पानी के साथ पूरी गोली निगलें, खाने के बाद। दो खुराकों के बीच कम से कम 4 से 6 घंटे का अंतर रखें।'},
+  warn:{en:['Do not take with any other medicine that contains paracetamol.','Too much paracetamol can seriously damage the liver. Never take more than the dose you were told.','Avoid alcohol while taking this medicine.','Ask a doctor first if you have liver or kidney disease, or are pregnant.'],hi:['पैरासिटामोल वाली किसी अन्य दवा के साथ न लें।','ज़्यादा पैरासिटामोल लीवर को गंभीर नुकसान पहुँचा सकती है। बताई गई खुराक से ज़्यादा कभी न लें।','यह दवा लेते समय शराब से बचें।','लीवर या किडनी की बीमारी हो या गर्भवती हों, तो पहले डॉक्टर से पूछें।']}},
+ d:{name:'DOLO-650',gen:{en:'Paracetamol tablets IP, 650 mg',hi:'पैरासिटामोल गोलियाँ IP, 650 mg'},batch:'DL26041',mfg:[2026,4],exp:[2029,3],pack:{en:'Strip of 10 tablets',hi:'10 गोलियों की पट्टी'},cols:2,rows:5,
+  maker:{en:'Micro Labs Limited, Namchi, Sikkim',hi:'माइक्रो लैब्स लिमिटेड, नामची, सिक्किम'},
+  store:{en:'Store in a cool, dark place, at a temperature not exceeding 30°C. Keep out of reach of children.',hi:'ठंडी, अंधेरी जगह में 30°C से कम तापमान पर रखें। बच्चों की पहुँच से दूर रखें।'},
+  proto:{en:'<b>Prototype for a design project.</b> Medicine details are taken from the Dolo-650 strip. Batch, manufacture and expiry shown here are sample values.',hi:'<b>डिज़ाइन प्रोजेक्ट का प्रोटोटाइप।</b> दवा की जानकारी Dolo-650 की पट्टी से ली गई है। बैच, निर्माण और समाप्ति तिथि यहाँ नमूना हैं।'},
+  use:{en:'Relief from fever and mild to moderate pain, such as headache, body ache and toothache.',hi:'बुखार और हल्के से मध्यम दर्द, जैसे सिरदर्द, बदन दर्द और दांत दर्द में राहत।'},
+  how:{en:'Dosage: as directed by the physician. Swallow whole with water.',hi:'खुराक: डॉक्टर की सलाह के अनुसार। पानी के साथ पूरी गोली निगलें।'},
+  warn:{en:['Overdose may be injurious to liver.','Taking paracetamol more than the daily dose may cause serious liver damage or allergic reactions (e.g. swelling of the face, mouth and throat, difficulty in breathing, itching or rash).','Do not take with any other medicine that contains paracetamol.'],hi:['ज़्यादा खुराक लीवर के लिए हानिकारक हो सकती है।','रोज़ की खुराक से ज़्यादा पैरासिटामोल लेने से लीवर को गंभीर नुकसान या एलर्जी (जैसे चेहरे, मुँह और गले में सूजन, साँस लेने में तकलीफ़, खुजली या दाने) हो सकती है।','पैरासिटामोल वाली किसी अन्य दवा के साथ न लें।']}},
+ b:{name:'CETRIZEST 10',gen:{en:'Cetirizine hydrochloride tablets IP, 10 mg',hi:'सेटिरिज़िन हाइड्रोक्लोराइड गोलियाँ IP, 10 mg'},batch:'CZ26071',mfg:[2026,5],exp:[2028,4],pack:{en:'Strip of 10 tablets',hi:'10 गोलियों की पट्टी'},cols:5,rows:2,
+  use:{en:'Relief from allergy symptoms such as sneezing, runny nose, itchy or watery eyes and skin rash.',hi:'छींक, बहती नाक, आँखों में खुजली या पानी और त्वचा पर दाने जैसे एलर्जी के लक्षणों में राहत।'},
+  how:{en:'Take as directed by your doctor, usually once a day. Swallow whole with water, with or without food.',hi:'डॉक्टर की सलाह के अनुसार लें, आमतौर पर दिन में एक बार। पानी के साथ पूरी गोली निगलें, खाने के साथ या बिना।'},
+  warn:{en:['May cause drowsiness. Do not drive or use machinery if you feel sleepy.','Avoid alcohol while taking this medicine.','Ask a doctor first if you have kidney disease, or are pregnant or breastfeeding.','Do not give to children under 6 unless a doctor advises it.'],hi:['नींद आ सकती है। नींद महसूस हो तो गाड़ी या मशीन न चलाएँ।','यह दवा लेते समय शराब से बचें।','किडनी की बीमारी हो, या गर्भवती हों या स्तनपान करा रही हों, तो पहले डॉक्टर से पूछें।','डॉक्टर की सलाह के बिना 6 साल से छोटे बच्चों को न दें।']}}
+};
+const STORE={en:'Store below 30°C in a dry place, away from direct light. Keep out of reach of children.',hi:'30°C से कम तापमान पर, सूखी जगह और सीधी रोशनी से दूर रखें। बच्चों की पहुँच से दूर रखें।'};
+const MAKER={en:'Demo Pharma Labs (fictional), Greater Noida',hi:'डेमो फार्मा लैब्स (काल्पनिक), ग्रेटर नोएडा'};
+let lang='en',big=false,key='a';
+try{lang=localStorage.getItem('lang')||'en';big=localStorage.getItem('big')==='1'}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mon=(ym,l)=>MON[l][ym[1]-1]+' '+ym[0];
+const short=ym=>String(ym[1]).padStart(2,'0')+'/'+String(ym[0]).slice(2);
+function cell(p){
+ const g=[];for(let i=0;i<21;i++)for(let j=0;j<21;j++){const f=(i<7&&j<7)||(i<7&&j>13)||(i>13&&j<7);const ring=f&&((i%14===0||i%14===6||i===20)||(j%14===0||j%14===6||j===20));const core=f&&((i%14>=2&&i%14<=4)||(i>=16&&i<=18))&&((j%14>=2&&j%14<=4)||(j>=16&&j<=18));const rnd=!f&&((i*7+j*13+i*j)%5<2);if(ring||core||rnd)g.push(`<rect x="${95+j*5.2}" y="${82+i*5.2}" width="5.3" height="5.3"/>`)}
+ return `<defs><linearGradient id="fl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--foil)"/><stop offset=".55" stop-color="var(--bg)"/><stop offset="1" stop-color="var(--foil)"/></linearGradient></defs>
+ <rect x="24" y="24" width="252" height="252" rx="10" fill="url(#fl)" stroke="var(--line)" stroke-width="2"/>
+ <rect x="10" y="10" width="280" height="280" rx="14" fill="none" stroke="var(--line)" stroke-dasharray="6 5" stroke-width="2"/>
+ <text x="150" y="56" text-anchor="middle" font-weight="700" font-size="22" fill="var(--ink)">${esc(p.name)}</text>
+ <text x="150" y="74" text-anchor="middle" font-size="13" fill="var(--mute)">${esc(p.gen.en.replace(' tablets IP',''))}</text>
+ <rect x="88" y="76" width="124" height="124" fill="#fff"/><g fill="#111">${g.join('')}</g>
+ <text x="150" y="228" text-anchor="middle" font-weight="700" font-size="20" fill="var(--ink)">EXP ${short(p.exp)}</text>
+ <text x="150" y="252" text-anchor="middle" font-size="15" fill="var(--mute)">B.No ${esc(p.batch)}</text>
+ <text x="44" y="150" text-anchor="middle" font-size="12" fill="var(--mute)" transform="rotate(-90 44 150)">MFG ${short(p.mfg)}</text>`;
+}
+function render(){
+ const p=P[key]||P.a,t=T[lang],now=new Date(),end=new Date(p.exp[0],p.exp[1],0,23,59);
+ document.documentElement.lang=lang==='hi'?'hi':'en';
+ document.body.classList.toggle('big',big);
+ $('proto').innerHTML=p.proto?p.proto[lang]:t.proto;
+ $('name').textContent=p.name;$('gen').textContent=p.gen[lang];
+ const ok=now<=end;$('status').classList.toggle('bad',!ok);
+ $('statusText').textContent=(ok?t.within:t.expired)+mon(p.exp,lang);
+ $('check').textContent=t.check(p.batch);
+ $('bLang').textContent=lang==='en'?'हिंदी':'English';$('bLang').setAttribute('aria-pressed',String(lang==='hi'));
+ $('readLbl').textContent=speaking?t.stop:t.read;$('bigLbl').textContent=t.big;$('bBig').setAttribute('aria-pressed',String(big));
+ $('facts').innerHTML=[[t.exp,mon(p.exp,lang)],[t.batch,p.batch],[t.mfg,mon(p.mfg,lang)],[t.pack,p.pack[lang]]].map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+ $('hUse').textContent=t.use;$('use').textContent=p.use[lang];$('hHow').textContent=t.how;$('how').textContent=p.how[lang];
+ $('hWarn').textContent=t.warn;$('warn').innerHTML=p.warn[lang].map(w=>`<li>${esc(w)}</li>`).join('');
+ $('hStore').textContent=t.store;$('store').textContent=(p.store?p.store[lang]:STORE[lang])+' '+t.by+': '+(p.maker?p.maker[lang]:MAKER[lang])+'.';
+ const o=key==='d'?'b':'d',oh=key==='d'?'../c/':'../d/';
+ $('foot').innerHTML=`<p>${esc(t.foot)}</p><p><a href="${oh}">${esc(t.other)}: ${esc(P[o].name)}</a> · ${esc(t.course)}</p>`;
+ $('cell').innerHTML=cell(p);
+}
+let speaking=false;
+function speak(){
+ const s=window.speechSynthesis;if(!s)return;
+ if(speaking){s.cancel();speaking=false;render();return}
+ const p=P[key]||P.a,t=T[lang];
+ const txt=[p.name,p.gen[lang],$('statusText').textContent,t.batch+' '+p.batch.split('').join(' '),t.how+'. '+p.how[lang],t.warn+'. '+p.warn[lang].join(' ')].join('. ');
+ try{const u=new SpeechSynthesisUtterance(txt);u.lang=lang==='hi'?'hi-IN':'en-IN';u.rate=.9;u.onend=()=>{speaking=false;render()};s.cancel();s.speak(u);speaking=true;render()}catch(e){speaking=false}
+}
+function route(){key='d';render()}
+$('bLang').onclick=()=>{lang=lang==='en'?'hi':'en';try{localStorage.setItem('lang',lang)}catch(e){}if(speaking){speechSynthesis.cancel();speaking=false}render()};
+$('bBig').onclick=()=>{big=!big;try{localStorage.setItem('big',big?'1':'0')}catch(e){}render()};
+$('bRead').onclick=speak;
+route();
+}
+</script>
+
+</body>
+</html>
